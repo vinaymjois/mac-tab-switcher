@@ -24,7 +24,7 @@ enum WindowEnumerator {
 
         let ownPID = ProcessInfo.processInfo.processIdentifier
 
-        return info.compactMap { entry -> WindowItem? in
+        let items = info.compactMap { entry -> WindowItem? in
             guard let id = entry[kCGWindowNumber as String] as? CGWindowID,
                   let pid = entry[kCGWindowOwnerPID as String] as? pid_t,
                   pid != ownPID,
@@ -43,5 +43,30 @@ enum WindowEnumerator {
 
             return WindowItem(id: id, pid: pid, appName: appName, title: title, icon: icon)
         }
+
+        // Hidden helper windows (for example Electron's) pass the checks above but are
+        // not exposed through Accessibility, so keep only windows the app reports as real.
+        let axIDs = Dictionary(uniqueKeysWithValues: Set(items.map(\.pid)).map { ($0, accessibilityWindowIDs(pid: $0)) })
+        return items.filter { item in
+            let ids = axIDs[item.pid] ?? []
+            return ids.isEmpty || ids.contains(item.id)
+        }
+    }
+
+    /// Window IDs the app exposes through Accessibility, including minimized windows.
+    /// Returns an empty set when Accessibility is unavailable or reports nothing, so the caller keeps all windows.
+    private static func accessibilityWindowIDs(pid: pid_t) -> Set<CGWindowID> {
+        var value: CFTypeRef?
+        guard AXUIElementCopyAttributeValue(AXUIElementCreateApplication(pid), kAXWindowsAttribute as CFString, &value) == .success,
+              let windows = value as? [AXUIElement] else { return [] }
+
+        var ids = Set<CGWindowID>()
+        for window in windows {
+            var windowID = CGWindowID(0)
+            if _AXUIElementGetWindow(window, &windowID) == .success, windowID != 0 {
+                ids.insert(windowID)
+            }
+        }
+        return ids
     }
 }

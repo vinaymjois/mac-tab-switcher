@@ -3,7 +3,7 @@ import AppKit
 /// Private but long-standing HIServices symbol that maps an AX window to its CGWindowID.
 /// Needed because the public Accessibility API has no way to match a CGWindowID to an AXUIElement.
 @_silgen_name("_AXUIElementGetWindow")
-private func _AXUIElementGetWindow(_ element: AXUIElement, _ windowID: UnsafeMutablePointer<CGWindowID>) -> AXError
+func _AXUIElementGetWindow(_ element: AXUIElement, _ windowID: UnsafeMutablePointer<CGWindowID>) -> AXError
 
 enum WindowRaiser {
 
