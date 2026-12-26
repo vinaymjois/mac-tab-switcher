@@ -5,6 +5,7 @@ struct SwitcherView: View {
     let cardWidth: CGFloat
     let cardHeight: CGFloat
     let onSelect: (Int) -> Void
+    let onClose: (pid_t) -> Void
 
     var body: some View {
         ScrollViewReader { proxy in
@@ -14,6 +15,16 @@ struct SwitcherView: View {
                         card(for: item, selected: index == model.selectedIndex)
                             .id(index)
                             .contentShape(Rectangle())
+                            .overlay(alignment: .topLeading) {
+                                Button { onClose(item.pid) } label: {
+                                    Image(systemName: "xmark.circle.fill")
+                                        .font(.system(size: 16))
+                                        .foregroundColor(.secondary)
+                                }
+                                .buttonStyle(.plain)
+                                .help("Quit \(item.appName)")
+                                .padding(4)
+                            }
                             .onHover { hovering in
                                 if hovering { model.selectedIndex = index }
                             }

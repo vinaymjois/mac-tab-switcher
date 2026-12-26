@@ -65,6 +65,25 @@ final class SwitcherController {
         close()
     }
 
+    /// Quits the app that owns a card, then refreshes the list. Apps that show a save prompt stay open and keep their cards.
+    private func quitApp(pid: pid_t) {
+        NSRunningApplication(processIdentifier: pid)?.terminate()
+
+        Task { @MainActor [weak self] in
+            try? await Task.sleep(nanoseconds: 700_000_000)
+            guard let self, self.isVisible, let panel = self.panel else { return }
+            let items = WindowEnumerator.switchableWindows()
+            guard !items.isEmpty else {
+                self.cancel()
+                return
+            }
+            self.model.items = items
+            self.model.selectedIndex = min(self.model.selectedIndex, items.count - 1)
+            self.resize(panel, itemCount: items.count)
+            self.center(panel)
+        }
+    }
+
     private func close() {
         pollTimer?.invalidate()
         pollTimer = nil
@@ -123,10 +142,18 @@ final class SwitcherController {
         panel.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary, .transient, .ignoresCycle]
         panel.hidesOnDeactivate = false
 
-        let view = SwitcherView(model: model, cardWidth: cardWidth, cardHeight: cardHeight) { [weak self] index in
-            self?.model.selectedIndex = index
-            self?.commit()
-        }
+        let view = SwitcherView(
+            model: model,
+            cardWidth: cardWidth,
+            cardHeight: cardHeight,
+            onSelect: { [weak self] index in
+                self?.model.selectedIndex = index
+                self?.commit()
+            },
+            onClose: { [weak self] pid in
+                self?.quitApp(pid: pid)
+            }
+        )
         let hosting = NSHostingView(rootView: view)
         panel.contentView = hosting
         self.panel = panel
