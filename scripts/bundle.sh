@@ -8,10 +8,10 @@ cd "$(dirname "$0")/.."
 
 swift build -c release
 
-APP="build/WindowSwitcher.app"
+APP="build/TabSwitcher.app"
 rm -rf "$APP"
 mkdir -p "$APP/Contents/MacOS"
-cp ".build/release/WindowSwitcher" "$APP/Contents/MacOS/"
+cp ".build/release/TabSwitcher" "$APP/Contents/MacOS/"
 cp "Resources/Info.plist" "$APP/Contents/Info.plist"
 codesign --force --sign - "$APP"
 

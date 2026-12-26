@@ -3,13 +3,13 @@
 <plist version="1.0">
 <dict>
     <key>CFBundleName</key>
-    <string>WindowSwitcher</string>
+    <string>TabSwitcher</string>
     <key>CFBundleDisplayName</key>
-    <string>Window Switcher</string>
+    <string>Tab Switcher</string>
     <key>CFBundleIdentifier</key>
-    <string>com.vinaymjois.WindowSwitcher</string>
+    <string>com.vinaymjois.TabSwitcher</string>
     <key>CFBundleExecutable</key>
-    <string>WindowSwitcher</string>
+    <string>TabSwitcher</string>
     <key>CFBundlePackageType</key>
     <string>APPL</string>
     <key>CFBundleShortVersionString</key>

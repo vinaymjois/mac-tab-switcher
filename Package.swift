@@ -2,12 +2,12 @@
 import PackageDescription
 
 let package = Package(
-    name: "WindowSwitcher",
+    name: "TabSwitcher",
     platforms: [.macOS(.v12)],
     targets: [
         .executableTarget(
-            name: "WindowSwitcher",
-            path: "Sources/WindowSwitcher"
+            name: "TabSwitcher",
+            path: "Sources/TabSwitcher"
         )
     ]
 )

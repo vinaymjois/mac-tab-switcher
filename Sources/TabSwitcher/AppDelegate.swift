@@ -29,12 +29,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     private func setUpStatusItem() {
         let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
-        item.button?.image = NSImage(systemSymbolName: "rectangle.stack", accessibilityDescription: "Window Switcher")
+        item.button?.image = NSImage(systemSymbolName: "rectangle.stack", accessibilityDescription: "Tab Switcher")
 
         let menu = NSMenu()
         menu.addItem(withTitle: "Check Permissions…", action: #selector(checkPermissions), keyEquivalent: "")
         menu.addItem(.separator())
-        menu.addItem(withTitle: "Quit Window Switcher", action: #selector(quit), keyEquivalent: "q")
+        menu.addItem(withTitle: "Quit Tab Switcher", action: #selector(quit), keyEquivalent: "q")
         for menuItem in menu.items {
             menuItem.target = self
         }
