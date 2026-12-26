@@ -9,10 +9,6 @@ final class SwitcherController {
     private var panel: NSPanel?
     private var pollTimer: Timer?
     private var escapeHotkey: UInt32?
-    private var loadGeneration = 0
-
-    private let cardWidth: CGFloat = 220
-    private let cardHeight: CGFloat = 170
 
     var isVisible: Bool { panel?.isVisible ?? false }
 
@@ -91,7 +87,6 @@ final class SwitcherController {
             HotkeyCenter.shared.unregister(escapeHotkey)
             self.escapeHotkey = nil
         }
-        loadGeneration += 1
         panel?.orderOut(nil)
     }
 
@@ -140,8 +135,6 @@ final class SwitcherController {
 
         let view = SwitcherView(
             model: model,
-            cardWidth: cardWidth,
-            cardHeight: cardHeight,
             onSelect: { [weak self] index in
                 self?.model.selectedIndex = index
                 self?.commit()
@@ -158,8 +151,8 @@ final class SwitcherController {
 
     private func resize(_ panel: NSPanel, itemCount: Int) {
         let visibleCount = min(itemCount, 8)
-        let width = min(CGFloat(visibleCount) * (cardWidth + 12) + 40, (NSScreen.main?.visibleFrame.width ?? 1200) - 40)
-        panel.setContentSize(NSSize(width: width, height: cardHeight + 40))
+        let width = min(CGFloat(visibleCount) * (SwitcherView.cardWidth + 12) + 40, (NSScreen.main?.visibleFrame.width ?? 1200) - 40)
+        panel.setContentSize(NSSize(width: width, height: SwitcherView.cardHeight + 40))
     }
 
     private func center(_ panel: NSPanel) {

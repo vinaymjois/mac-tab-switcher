@@ -13,19 +13,11 @@ enum WindowRaiser {
         guard let app = NSRunningApplication(processIdentifier: item.pid) else { return }
         app.activate(options: [.activateAllWindows])
 
-        let axApp = AXUIElementCreateApplication(item.pid)
-        var value: CFTypeRef?
-        guard AXUIElementCopyAttributeValue(axApp, kAXWindowsAttribute as CFString, &value) == .success,
-              let windows = value as? [AXUIElement] else { return }
-
-        for window in windows {
-            var windowID = CGWindowID(0)
-            guard _AXUIElementGetWindow(window, &windowID) == .success, windowID == item.id else { continue }
-
-            AXUIElementSetAttributeValue(window, kAXMinimizedAttribute as CFString, kCFBooleanFalse)
-            AXUIElementPerformAction(window, kAXRaiseAction as CFString)
-            AXUIElementSetAttributeValue(window, kAXMainAttribute as CFString, kCFBooleanTrue)
+        guard let window = AccessibilityWindows.windows(pid: item.pid).first(where: { $0.id == item.id })?.element else {
             return
         }
+        AXUIElementSetAttributeValue(window, kAXMinimizedAttribute as CFString, kCFBooleanFalse)
+        AXUIElementPerformAction(window, kAXRaiseAction as CFString)
+        AXUIElementSetAttributeValue(window, kAXMainAttribute as CFString, kCFBooleanTrue)
     }
 }

@@ -44,33 +44,43 @@ enum WindowEnumerator {
             return WindowItem(id: id, pid: pid, appName: appName, title: title, icon: icon)
         }
 
-        // Keep windows that are on screen, or minimized windows the app reports through Accessibility.
-        // Hidden helper windows fail both checks and are dropped.
+        // Windows that are off screen are kept only when they are minimized. Hidden helper windows
+        // and windows on other Spaces fail this check. Accessibility is queried only when needed.
         let onScreenIDs = Set(info.compactMap { entry -> CGWindowID? in
             (entry[kCGWindowIsOnscreen as String] as? Bool) == true ? entry[kCGWindowNumber as String] as? CGWindowID : nil
         })
-        let axWindows = Dictionary(uniqueKeysWithValues: Set(items.map(\.pid)).map { ($0, accessibilityWindows(pid: $0)) })
+        var minimizedIDs: [pid_t: Set<CGWindowID>] = [:]
         return items.filter { item in
             if onScreenIDs.contains(item.id) { return true }
-            return axWindows[item.pid]?[item.id] == true
+            if minimizedIDs[item.pid] == nil {
+                minimizedIDs[item.pid] = AccessibilityWindows.minimizedWindowIDs(pid: item.pid)
+            }
+            return minimizedIDs[item.pid]?.contains(item.id) == true
+        }
+    }
+}
+
+/// Bridges CGWindowIDs and Accessibility windows, which the public API does not connect.
+enum AccessibilityWindows {
+
+    /// Windows of an app, keyed by CGWindowID. Empty when Accessibility is unavailable.
+    static func windows(pid: pid_t) -> [(id: CGWindowID, element: AXUIElement)] {
+        var value: CFTypeRef?
+        guard AXUIElementCopyAttributeValue(AXUIElementCreateApplication(pid), kAXWindowsAttribute as CFString, &value) == .success,
+              let elements = value as? [AXUIElement] else { return [] }
+
+        return elements.compactMap { element in
+            var windowID = CGWindowID(0)
+            guard _AXUIElementGetWindow(element, &windowID) == .success, windowID != 0 else { return nil }
+            return (windowID, element)
         }
     }
 
-    /// Accessibility windows for the app, keyed by CGWindowID, with their minimized state.
-    /// Empty when Accessibility is unavailable or the app reports no windows.
-    private static func accessibilityWindows(pid: pid_t) -> [CGWindowID: Bool] {
-        var value: CFTypeRef?
-        guard AXUIElementCopyAttributeValue(AXUIElementCreateApplication(pid), kAXWindowsAttribute as CFString, &value) == .success,
-              let windows = value as? [AXUIElement] else { return [:] }
-
-        var result: [CGWindowID: Bool] = [:]
-        for window in windows {
-            var windowID = CGWindowID(0)
-            guard _AXUIElementGetWindow(window, &windowID) == .success, windowID != 0 else { continue }
+    static func minimizedWindowIDs(pid: pid_t) -> Set<CGWindowID> {
+        Set(windows(pid: pid).compactMap { window in
             var minimized: CFTypeRef?
-            AXUIElementCopyAttributeValue(window, kAXMinimizedAttribute as CFString, &minimized)
-            result[windowID] = (minimized as? Bool) ?? false
-        }
-        return result
+            AXUIElementCopyAttributeValue(window.element, kAXMinimizedAttribute as CFString, &minimized)
+            return (minimized as? Bool) == true ? window.id : nil
+        })
     }
 }

@@ -1,9 +1,10 @@
 import SwiftUI
 
 struct SwitcherView: View {
+    static let cardWidth: CGFloat = 220
+    static let cardHeight: CGFloat = 170
+
     @ObservedObject var model: SwitcherModel
-    let cardWidth: CGFloat
-    let cardHeight: CGFloat
     let onSelect: (Int) -> Void
     let onClose: (pid_t) -> Void
 
@@ -62,7 +63,7 @@ struct SwitcherView: View {
                         .frame(width: 48, height: 48)
                 }
             }
-            .frame(width: cardWidth - 20, height: cardHeight - 60)
+            .frame(width: Self.cardWidth - 20, height: Self.cardHeight - 60)
 
             HStack(spacing: 6) {
                 Image(nsImage: item.icon)
@@ -74,10 +75,10 @@ struct SwitcherView: View {
                     .font(.system(size: 12))
                     .foregroundColor(.primary)
             }
-            .frame(width: cardWidth - 20)
+            .frame(width: Self.cardWidth - 20)
         }
         .padding(10)
-        .frame(width: cardWidth, height: cardHeight)
+        .frame(width: Self.cardWidth, height: Self.cardHeight)
         .background(
             RoundedRectangle(cornerRadius: 12, style: .continuous)
                 .fill(selected ? Color.accentColor.opacity(0.35) : Color.clear)
