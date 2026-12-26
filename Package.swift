@@ -8,6 +8,11 @@ let package = Package(
         .executableTarget(
             name: "TabSwitcher",
             path: "Sources/TabSwitcher"
+        ),
+        .testTarget(
+            name: "TabSwitcherTests",
+            dependencies: ["TabSwitcher"],
+            path: "Tests/TabSwitcherTests"
         )
     ]
 )
