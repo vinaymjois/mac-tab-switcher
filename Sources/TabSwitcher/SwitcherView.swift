@@ -1,0 +1,91 @@
+import SwiftUI
+
+struct SwitcherView: View {
+    static let cardWidth: CGFloat = 220
+    static let cardHeight: CGFloat = 170
+
+    @ObservedObject var model: SwitcherModel
+    let onSelect: (Int) -> Void
+    let onClose: (WindowItem) -> Void
+
+    var body: some View {
+        ScrollViewReader { proxy in
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 12) {
+                    ForEach(Array(model.items.enumerated()), id: \.element.id) { index, item in
+                        card(for: item, selected: index == model.selectedIndex)
+                            .id(index)
+                            .contentShape(Rectangle())
+                            .overlay(alignment: .topLeading) {
+                                Button { onClose(item) } label: {
+                                    Image(systemName: "xmark.circle.fill")
+                                        .font(.system(size: 16))
+                                        .foregroundColor(.secondary)
+                                }
+                                .buttonStyle(.plain)
+                                .help("Quit \(item.appName)")
+                                .padding(4)
+                            }
+                            .onHover { hovering in
+                                if hovering { model.selectedIndex = index }
+                            }
+                            .onTapGesture { onSelect(index) }
+                    }
+                }
+                .padding(20)
+            }
+            .onChange(of: model.selectedIndex) { newValue in
+                withAnimation(.easeInOut(duration: 0.15)) {
+                    proxy.scrollTo(newValue, anchor: .center)
+                }
+            }
+        }
+        .background(
+            RoundedRectangle(cornerRadius: 16, style: .continuous)
+                .fill(.ultraThinMaterial)
+        )
+        .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+    }
+
+    private func card(for item: WindowItem, selected: Bool) -> some View {
+        VStack(spacing: 8) {
+            ZStack {
+                RoundedRectangle(cornerRadius: 8, style: .continuous)
+                    .fill(Color.black.opacity(0.35))
+                if let thumb = model.thumbnails[item.id] {
+                    Image(nsImage: thumb)
+                        .resizable()
+                        .aspectRatio(contentMode: .fit)
+                        .padding(6)
+                } else {
+                    Image(nsImage: item.icon)
+                        .resizable()
+                        .frame(width: 48, height: 48)
+                }
+            }
+            .frame(width: Self.cardWidth - 20, height: Self.cardHeight - 60)
+
+            HStack(spacing: 6) {
+                Image(nsImage: item.icon)
+                    .resizable()
+                    .frame(width: 16, height: 16)
+                Text(item.displayTitle)
+                    .lineLimit(1)
+                    .truncationMode(.tail)
+                    .font(.system(size: 12))
+                    .foregroundColor(.primary)
+            }
+            .frame(width: Self.cardWidth - 20)
+        }
+        .padding(10)
+        .frame(width: Self.cardWidth, height: Self.cardHeight)
+        .background(
+            RoundedRectangle(cornerRadius: 12, style: .continuous)
+                .fill(selected ? Color.accentColor.opacity(0.35) : Color.clear)
+        )
+        .overlay(
+            RoundedRectangle(cornerRadius: 12, style: .continuous)
+                .stroke(selected ? Color.accentColor : Color.clear, lineWidth: 2)
+        )
+    }
+}
