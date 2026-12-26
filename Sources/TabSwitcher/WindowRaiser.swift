@@ -20,4 +20,15 @@ enum WindowRaiser {
         AXUIElementPerformAction(window, kAXRaiseAction as CFString)
         AXUIElementSetAttributeValue(window, kAXMainAttribute as CFString, kCFBooleanTrue)
     }
+
+    /// Presses the window's close button, so only this window closes and the app keeps its other windows.
+    static func closeWindow(_ item: WindowItem) {
+        guard let window = AccessibilityWindows.windows(pid: item.pid).first(where: { $0.id == item.id })?.element else {
+            return
+        }
+        var button: CFTypeRef?
+        guard AXUIElementCopyAttributeValue(window, kAXCloseButtonAttribute as CFString, &button) == .success,
+              let button else { return }
+        AXUIElementPerformAction(button as! AXUIElement, kAXPressAction as CFString)
+    }
 }

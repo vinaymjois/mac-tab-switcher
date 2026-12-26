@@ -6,7 +6,7 @@ struct SwitcherView: View {
 
     @ObservedObject var model: SwitcherModel
     let onSelect: (Int) -> Void
-    let onClose: (pid_t) -> Void
+    let onClose: (WindowItem) -> Void
 
     var body: some View {
         ScrollViewReader { proxy in
@@ -17,7 +17,7 @@ struct SwitcherView: View {
                             .id(index)
                             .contentShape(Rectangle())
                             .overlay(alignment: .topLeading) {
-                                Button { onClose(item.pid) } label: {
+                                Button { onClose(item) } label: {
                                     Image(systemName: "xmark.circle.fill")
                                         .font(.system(size: 16))
                                         .foregroundColor(.secondary)

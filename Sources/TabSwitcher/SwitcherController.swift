@@ -62,8 +62,14 @@ final class SwitcherController {
     }
 
     /// Quits the app that owns a card, then refreshes the list. Apps that show a save prompt stay open and keep their cards.
-    private func quitApp(pid: pid_t) {
-        NSRunningApplication(processIdentifier: pid)?.terminate()
+    /// Closes one window. Quits the app only when this is its last window in the switcher.
+    private func close(_ item: WindowItem) {
+        let hasOtherWindows = model.items.contains { $0.pid == item.pid && $0.id != item.id }
+        if hasOtherWindows {
+            WindowRaiser.closeWindow(item)
+        } else {
+            NSRunningApplication(processIdentifier: item.pid)?.terminate()
+        }
 
         Task { @MainActor [weak self] in
             try? await Task.sleep(nanoseconds: 700_000_000)
@@ -139,8 +145,8 @@ final class SwitcherController {
                 self?.model.selectedIndex = index
                 self?.commit()
             },
-            onClose: { [weak self] pid in
-                self?.quitApp(pid: pid)
+            onClose: { [weak self] item in
+                self?.close(item)
             }
         )
         let hosting = NSHostingView(rootView: view)
