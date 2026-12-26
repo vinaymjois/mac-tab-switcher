@@ -3,17 +3,20 @@ import ScreenCaptureKit
 
 enum Thumbnailer {
 
-    /// Captures the current contents of a window. Returns nil if capture is
-    /// not permitted or the window has no drawable content.
-    static func capture(windowID: CGWindowID) async -> NSImage? {
-        let cgImage: CGImage?
+    /// Captures every window concurrently and reports each thumbnail as soon as it is ready.
+    /// Returns nothing for windows that cannot be captured.
+    static func captureAll(
+        windowIDs: [CGWindowID],
+        onEach: @escaping @MainActor (CGWindowID, NSImage) -> Void
+    ) async {
         if #available(macOS 14.0, *) {
-            cgImage = await captureWithScreenCaptureKit(windowID: windowID)
+            await captureWithScreenCaptureKit(windowIDs: windowIDs, onEach: onEach)
         } else {
-            cgImage = legacyCapture(windowID: windowID)
+            for id in windowIDs {
+                guard let cgImage = legacyCapture(windowID: id) else { continue }
+                await onEach(id, NSImage(cgImage: cgImage, size: .zero))
+            }
         }
-        guard let cgImage else { return nil }
-        return NSImage(cgImage: cgImage, size: .zero)
     }
 
     /// `CGWindowListCreateImage` is marked unavailable in recent SDKs and returns nil on
@@ -31,22 +34,42 @@ enum Thumbnailer {
             .takeRetainedValue()
     }
 
+    /// Fetches the shareable window list once, then captures the requested windows in parallel.
     @available(macOS 14.0, *)
-    private static func captureWithScreenCaptureKit(windowID: CGWindowID) async -> CGImage? {
-        do {
-            let content = try await SCShareableContent.excludingDesktopWindows(false, onScreenWindowsOnly: false)
-            guard let window = content.windows.first(where: { $0.windowID == windowID }) else {
-                return nil
+    private static func captureWithScreenCaptureKit(
+        windowIDs: [CGWindowID],
+        onEach: @escaping @MainActor (CGWindowID, NSImage) -> Void
+    ) async {
+        guard let content = try? await SCShareableContent.excludingDesktopWindows(
+            false, onScreenWindowsOnly: false
+        ) else {
+            return
+        }
+        let scale = await MainActor.run { NSScreen.main?.backingScaleFactor ?? 2 }
+        let windows = windowIDs.compactMap { id in content.windows.first { $0.windowID == id } }
+
+        await withTaskGroup(of: (CGWindowID, NSImage?).self) { group in
+            for window in windows {
+                group.addTask {
+                    let filter = SCContentFilter(desktopIndependentWindow: window)
+                    let config = SCStreamConfiguration()
+                    config.width = max(1, Int(window.frame.width * scale))
+                    config.height = max(1, Int(window.frame.height * scale))
+                    config.showsCursor = false
+                    guard let image = try? await SCScreenshotManager.captureImage(
+                        contentFilter: filter, configuration: config
+                    ) else {
+                        return (window.windowID, nil)
+                    }
+                    return (window.windowID, NSImage(cgImage: image, size: .zero))
+                }
             }
-            let scale = await MainActor.run { NSScreen.main?.backingScaleFactor ?? 2 }
-            let filter = SCContentFilter(desktopIndependentWindow: window)
-            let config = SCStreamConfiguration()
-            config.width = max(1, Int(window.frame.width * scale))
-            config.height = max(1, Int(window.frame.height * scale))
-            config.showsCursor = false
-            return try await SCScreenshotManager.captureImage(contentFilter: filter, configuration: config)
-        } catch {
-            return nil
+            for await (id, image) in group {
+                if let image {
+                    await onEach(id, image)
+                }
+            }
         }
     }
 }
+

@@ -111,17 +111,13 @@ final class SwitcherController {
         pollTimer = timer
     }
 
-    /// Thumbnails are captured off the main thread so that a slow window does not stall the panel.
+    /// Thumbnails are captured in one batch so the window list is fetched once and captures run in parallel.
+    /// Each thumbnail appears as soon as it is ready, and stale results from a previous open are discarded.
     private func loadThumbnails(for items: [WindowItem], generation: Int) {
-        Task.detached(priority: .userInitiated) {
-            for item in items {
-                let image = await Thumbnailer.capture(windowID: item.id)
-                await MainActor.run { [weak self] in
-                    guard let self, self.model.generation == generation else { return }
-                    if let image {
-                        self.model.thumbnails[item.id] = image
-                    }
-                }
+        Task {
+            await Thumbnailer.captureAll(windowIDs: items.map(\.id)) { [weak self] id, image in
+                guard let self, self.model.generation == generation else { return }
+                self.model.thumbnails[id] = image
             }
         }
     }

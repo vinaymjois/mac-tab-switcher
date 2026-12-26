@@ -13,6 +13,10 @@ rm -rf "$APP"
 mkdir -p "$APP/Contents/MacOS"
 cp ".build/release/TabSwitcher" "$APP/Contents/MacOS/"
 cp "Resources/Info.plist" "$APP/Contents/Info.plist"
-codesign --force --sign - "$APP"
+# macOS ties Screen Recording and Accessibility grants to the code signature.
+# Ad-hoc signing (-) changes on every build, which silently revokes those grants,
+# so sign with a stable identity when one is available. Override with SIGN_IDENTITY.
+SIGN_IDENTITY="${SIGN_IDENTITY:-$(security find-identity -v -p codesigning | awk -F'"' '/Apple Development|Developer ID Application/ {print $2; exit}')}"
+codesign --force --sign "${SIGN_IDENTITY:--}" "$APP"
 
 echo "Built $APP"
