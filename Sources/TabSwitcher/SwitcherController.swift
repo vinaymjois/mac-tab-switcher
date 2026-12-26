@@ -123,7 +123,11 @@ final class SwitcherController {
         panel.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary, .transient, .ignoresCycle]
         panel.hidesOnDeactivate = false
 
-        let hosting = NSHostingView(rootView: SwitcherView(model: model, cardWidth: cardWidth, cardHeight: cardHeight))
+        let view = SwitcherView(model: model, cardWidth: cardWidth, cardHeight: cardHeight) { [weak self] index in
+            self?.model.selectedIndex = index
+            self?.commit()
+        }
+        let hosting = NSHostingView(rootView: view)
         panel.contentView = hosting
         self.panel = panel
         return panel

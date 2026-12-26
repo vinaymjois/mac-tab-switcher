@@ -4,6 +4,7 @@ struct SwitcherView: View {
     @ObservedObject var model: SwitcherModel
     let cardWidth: CGFloat
     let cardHeight: CGFloat
+    let onSelect: (Int) -> Void
 
     var body: some View {
         ScrollViewReader { proxy in
@@ -12,6 +13,11 @@ struct SwitcherView: View {
                     ForEach(Array(model.items.enumerated()), id: \.element.id) { index, item in
                         card(for: item, selected: index == model.selectedIndex)
                             .id(index)
+                            .contentShape(Rectangle())
+                            .onHover { hovering in
+                                if hovering { model.selectedIndex = index }
+                            }
+                            .onTapGesture { onSelect(index) }
                     }
                 }
                 .padding(20)
