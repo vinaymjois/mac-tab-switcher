@@ -41,9 +41,7 @@ final class SwitcherController {
     }
 
     func move(forward: Bool) {
-        let count = model.items.count
-        guard count > 0 else { return }
-        model.selectedIndex = (model.selectedIndex + (forward ? 1 : -1) + count) % count
+        model.selectedIndex = SwitcherModel.nextIndex(from: model.selectedIndex, count: model.items.count, forward: forward)
     }
 
     /// Raises the selected window and closes the switcher.
@@ -176,4 +174,10 @@ final class SwitcherModel: ObservableObject {
     @Published var selectedIndex: Int = 0
     @Published var thumbnails: [CGWindowID: NSImage] = [:]
     var generation: Int = 0
+
+    /// Index after one step, wrapping at both ends. Returns 0 when there is nothing to select.
+    static func nextIndex(from current: Int, count: Int, forward: Bool) -> Int {
+        guard count > 0 else { return 0 }
+        return (current + (forward ? 1 : -1) + count) % count
+    }
 }
