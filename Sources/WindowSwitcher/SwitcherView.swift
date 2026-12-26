@@ -1,0 +1,73 @@
+import SwiftUI
+
+struct SwitcherView: View {
+    @ObservedObject var model: SwitcherModel
+    let cardWidth: CGFloat
+    let cardHeight: CGFloat
+
+    var body: some View {
+        ScrollViewReader { proxy in
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 12) {
+                    ForEach(Array(model.items.enumerated()), id: \.element.id) { index, item in
+                        card(for: item, selected: index == model.selectedIndex)
+                            .id(index)
+                    }
+                }
+                .padding(20)
+            }
+            .onChange(of: model.selectedIndex) { newValue in
+                withAnimation(.easeInOut(duration: 0.15)) {
+                    proxy.scrollTo(newValue, anchor: .center)
+                }
+            }
+        }
+        .background(
+            RoundedRectangle(cornerRadius: 16, style: .continuous)
+                .fill(.ultraThinMaterial)
+        )
+        .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+    }
+
+    private func card(for item: WindowItem, selected: Bool) -> some View {
+        VStack(spacing: 8) {
+            ZStack {
+                RoundedRectangle(cornerRadius: 8, style: .continuous)
+                    .fill(Color.black.opacity(0.35))
+                if let thumb = model.thumbnails[item.id] {
+                    Image(nsImage: thumb)
+                        .resizable()
+                        .aspectRatio(contentMode: .fit)
+                        .padding(6)
+                } else {
+                    Image(nsImage: item.icon)
+                        .resizable()
+                        .frame(width: 48, height: 48)
+                }
+            }
+            .frame(width: cardWidth - 20, height: cardHeight - 60)
+
+            HStack(spacing: 6) {
+                Image(nsImage: item.icon)
+                    .resizable()
+                    .frame(width: 16, height: 16)
+                Text(item.displayTitle)
+                    .lineLimit(1)
+                    .truncationMode(.tail)
+                    .font(.system(size: 12))
+                    .foregroundColor(.primary)
+            }
+            .frame(width: cardWidth - 20)
+        }
+        .padding(10)
+        .frame(width: cardWidth, height: cardHeight)
+        .background(
+            RoundedRectangle(cornerRadius: 12, style: .continuous)
+                .fill(selected ? Color.accentColor.opacity(0.35) : Color.clear)
+        )
+        .overlay(
+            RoundedRectangle(cornerRadius: 12, style: .continuous)
+                .stroke(selected ? Color.accentColor : Color.clear, lineWidth: 2)
+        )
+    }
+}
