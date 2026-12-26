@@ -75,26 +75,26 @@ private struct PermissionsView: View {
                 .font(.headline)
 
             PermissionRow(
-                title: "Accessibility",
-                detail: "Brings the window you pick to the front.",
+                title: "System & App Protection override",
+                detail: "Brings the window you pick to the front and closes it. Turn on TabSwitcher here.",
                 granted: model.accessibility
             ) {
                 Permissions.requestAccessibility()
-                open("Privacy_Accessibility")
+                open(anchor: nil)
             }
 
             PermissionRow(
-                title: "Screen Recording",
-                detail: "Shows window previews in the switcher.",
+                title: "Screen & System Audio Recording",
+                detail: "Shows window previews in the switcher. Turn on TabSwitcher here.",
                 granted: model.screenRecording
             ) {
                 Permissions.requestScreenRecording()
-                open("Privacy_ScreenCapture")
+                open(anchor: "Privacy_ScreenCapture")
             }
 
             Divider()
 
-            Text("After you turn on Screen Recording, restart Tab Switcher so macOS applies it.")
+            Text("After you turn on Screen & System Audio Recording, restart Tab Switcher so macOS applies it.")
                 .font(.callout)
                 .foregroundStyle(.secondary)
 
@@ -107,8 +107,9 @@ private struct PermissionsView: View {
         .frame(width: 460)
     }
 
-    private func open(_ anchor: String) {
-        guard let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?\(anchor)") else { return }
+    private func open(anchor: String?) {
+        let base = "x-apple.systempreferences:com.apple.preference.security"
+        guard let url = URL(string: anchor.map { "\(base)?\($0)" } ?? base) else { return }
         NSWorkspace.shared.open(url)
     }
 }

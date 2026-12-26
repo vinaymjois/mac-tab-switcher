@@ -21,15 +21,28 @@ It runs in the menu bar, makes no network connections, and stores nothing. Windo
 
 ## Install
 
-TabSwitcher isn't distributed as a signed download yet, so build it from source. The first build takes a few minutes.
+### Installer (recommended)
+
+1. Download [`executable/TabSwitcher-0.1.0.pkg`](executable/TabSwitcher-0.1.0.pkg) from this repository (click the file, then **Download raw file** or the download icon).
+2. Double-click the `.pkg` and follow the steps. It installs **TabSwitcher** into `/Applications`.
+3. Because this build isn't notarized by Apple yet, macOS may say it can't be opened. Open **System Settings → Privacy & Security**, scroll to the message about TabSwitcher, and click **Open Anyway**. You only need to do this once.
+4. Open TabSwitcher and grant the permissions described below.
+
+To check the download, compare its SHA-256 with [`executable/TabSwitcher-0.1.0.pkg.sha256`](executable/TabSwitcher-0.1.0.pkg.sha256): `shasum -a 256 TabSwitcher-0.1.0.pkg`.
+
+### Build from source
+
+Only needed if you want to change the code. The first build takes a few minutes.
 
 ```sh
-git clone https://github.com/vinaymjois/smart-window-switcher.git
-cd smart-window-switcher
+git clone https://github.com/vinaymjois/mac-tab-switcher.git
+cd mac-tab-switcher
 ./scripts/bundle.sh
 cp -R build/TabSwitcher.app /Applications/
 open /Applications/TabSwitcher.app
 ```
+
+To rebuild the installer in `executable/`, run `./scripts/package.sh`.
 
 `bundle.sh` builds the app and signs it. If you have an Apple Development certificate in your keychain, it uses that. Otherwise it signs ad hoc. Signing with a stable certificate keeps your permissions in place across rebuilds. Set `SIGN_IDENTITY` to choose a specific identity.
 
@@ -37,10 +50,10 @@ open /Applications/TabSwitcher.app
 
 TabSwitcher needs two permissions. A setup window opens on first launch and shows the status of each one. You can reopen it from the menu bar icon with **Permissions…**.
 
-1. **Screen Recording** (for thumbnails). Open **System Settings → Privacy & Security → Screen & System Audio Recording** and turn on **TabSwitcher**.
-2. **Accessibility** (for switching to a window, closing it, and filtering out hidden windows). Open **System Settings → Privacy & Security → Accessibility** and turn on **TabSwitcher**.
+1. **System & App Protection override** (for switching to a window, closing it, and filtering out hidden windows). Open **System Settings → Privacy & Security → System & App Protection override** and turn on **TabSwitcher**.
+2. **Screen & System Audio Recording** (for thumbnails). Open **System Settings → Privacy & Security → Screen & System Audio Recording** and turn on **TabSwitcher**.
 
-After you turn on Screen Recording, macOS may require TabSwitcher to restart. Use the **Restart** button in the setup window.
+After you turn on Screen & System Audio Recording, macOS may require TabSwitcher to restart. Use the **Restart Tab Switcher** button in the setup window.
 
 If TabSwitcher doesn't appear in the list, click **+** and add `/Applications/TabSwitcher.app`.
 
@@ -54,8 +67,8 @@ If TabSwitcher doesn't appear in the list, click **+** and add `/Applications/Ta
 
 ## Troubleshooting
 
-- **No thumbnails, or the permission prompt keeps appearing:** check that Screen Recording is on for TabSwitcher. If it's already on, turn it off and on again, then restart TabSwitcher.
-- **Clicking a card or its close button does nothing:** check that Accessibility is on for TabSwitcher.
+- **No thumbnails, or the setup window keeps appearing:** check that TabSwitcher is on under Screen & System Audio Recording. If it's already on, turn it off and on again, then restart TabSwitcher.
+- **Clicking a card or its close button does nothing:** check that TabSwitcher is on under System & App Protection override.
 - **Permissions reset after every rebuild:** the app is signed ad hoc. Install an Apple Development certificate, or set `SIGN_IDENTITY`.
 
 ## Uninstall
@@ -66,7 +79,7 @@ Quit TabSwitcher from the menu bar, then:
 rm -rf /Applications/TabSwitcher.app
 ```
 
-Then remove TabSwitcher from the Screen Recording and Accessibility lists in System Settings.
+Then remove TabSwitcher from System & App Protection override and Screen & System Audio Recording in System Settings.
 
 ## Privacy
 
