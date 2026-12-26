@@ -115,7 +115,7 @@ final class SwitcherController {
     private func loadThumbnails(for items: [WindowItem], generation: Int) {
         Task.detached(priority: .userInitiated) {
             for item in items {
-                let image = Thumbnailer.capture(windowID: item.id)
+                let image = await Thumbnailer.capture(windowID: item.id)
                 await MainActor.run { [weak self] in
                     guard let self, self.model.generation == generation else { return }
                     if let image {
