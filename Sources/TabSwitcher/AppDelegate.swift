@@ -5,16 +5,14 @@ import Carbon.HIToolbox
 final class AppDelegate: NSObject, NSApplicationDelegate {
     private var statusItem: NSStatusItem?
     private let switcher = SwitcherController()
+    private let permissions = PermissionsWindowController()
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         setUpStatusItem()
         registerHotkeys()
 
-        if !Permissions.accessibility {
-            Permissions.requestAccessibility()
-        }
-        if !Permissions.screenRecording {
-            Permissions.requestScreenRecording()
+        if !permissions.allGranted {
+            permissions.show()
         }
     }
 
@@ -32,7 +30,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         item.button?.image = NSImage(systemSymbolName: "rectangle.stack", accessibilityDescription: "Tab Switcher")
 
         let menu = NSMenu()
-        menu.addItem(withTitle: "Check Permissions…", action: #selector(checkPermissions), keyEquivalent: "")
+        menu.addItem(withTitle: "Permissions…", action: #selector(showPermissions), keyEquivalent: "")
         menu.addItem(.separator())
         menu.addItem(withTitle: "Quit Tab Switcher", action: #selector(quit), keyEquivalent: "q")
         for menuItem in menu.items {
@@ -42,18 +40,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         statusItem = item
     }
 
-    @objc private func checkPermissions() {
-        let alert = NSAlert()
-        alert.messageText = "Permissions"
-        alert.informativeText = """
-        Accessibility: \(Permissions.accessibility ? "granted" : "missing") (needed to bring windows to the front)
-        Screen Recording: \(Permissions.screenRecording ? "granted" : "missing") (needed for thumbnails)
-        """
-        alert.addButton(withTitle: "Open Accessibility Settings")
-        alert.addButton(withTitle: "OK")
-        if alert.runModal() == .alertFirstButtonReturn {
-            NSWorkspace.shared.open(URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility")!)
-        }
+    @objc private func showPermissions() {
+        permissions.show()
     }
 
     @objc private func quit() {
