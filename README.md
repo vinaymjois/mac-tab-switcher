@@ -1,6 +1,6 @@
 # TabSwitcher
 
-TabSwitcher is a window switcher for macOS. Press **Option+Tab** to see a row of live thumbnails for every open window, then pick one with the keyboard or mouse. Each card has a close button for quitting its app.
+TabSwitcher is a free, open-source window switcher for macOS and an AltTab alternative for Mac users who want Option+Tab window switching with live thumbnails. Press **Option+Tab** to see a row of live thumbnails for every open window, then pick one with the keyboard or mouse. Each card has a close button for quitting its app.
 
 It runs in the menu bar, makes no network connections, and stores nothing. Window thumbnails are captured on your Mac and never leave it.
 
