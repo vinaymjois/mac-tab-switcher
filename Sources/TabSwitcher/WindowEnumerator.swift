@@ -44,19 +44,14 @@ enum WindowEnumerator {
             return WindowItem(id: id, pid: pid, appName: appName, title: title, icon: icon)
         }
 
-        // Off-screen windows are either minimized or on another Space. Both are kept when Accessibility
-        // reports them as a real window of the app; hidden helper windows are not reported that way.
-        // Accessibility is queried only when an off-screen window needs checking.
+        // Off-screen windows are minimized or on another Space. Accessibility doesn't report windows
+        // on other Spaces for every app, so they are kept by title instead. Untitled off-screen
+        // windows are hidden helper windows.
         let onScreenIDs = Set(info.compactMap { entry -> CGWindowID? in
             (entry[kCGWindowIsOnscreen as String] as? Bool) == true ? entry[kCGWindowNumber as String] as? CGWindowID : nil
         })
-        var accessibilityIDs: [pid_t: Set<CGWindowID>] = [:]
         return items.filter { item in
-            if onScreenIDs.contains(item.id) { return true }
-            if accessibilityIDs[item.pid] == nil {
-                accessibilityIDs[item.pid] = AccessibilityWindows.windowIDs(pid: item.pid)
-            }
-            return accessibilityIDs[item.pid]?.contains(item.id) == true
+            onScreenIDs.contains(item.id) || !item.title.isEmpty
         }
     }
 }
@@ -75,9 +70,5 @@ enum AccessibilityWindows {
             guard _AXUIElementGetWindow(element, &windowID) == .success, windowID != 0 else { return nil }
             return (windowID, element)
         }
-    }
-
-    static func windowIDs(pid: pid_t) -> Set<CGWindowID> {
-        Set(windows(pid: pid).map(\.id))
     }
 }
