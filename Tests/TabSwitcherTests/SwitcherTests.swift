@@ -77,4 +77,13 @@ final class SwitcherTests: XCTestCase {
         XCTAssertNil(SwitcherModel.index(forNumberKey: "4", count: 3))
         XCTAssertNil(SwitcherModel.index(forNumberKey: "0", count: 3))
     }
+
+    func testMatchHighlightSplitsAroundFirstCaseInsensitiveMatch() {
+        let parts = MatchHighlight.split("Shopping List", matching: "LIST")
+        XCTAssertEqual(parts?.before, "Shopping ")
+        XCTAssertEqual(parts?.match, "List")
+        XCTAssertEqual(parts?.after, "")
+        XCTAssertNil(MatchHighlight.split("Notes", matching: "mail"))
+        XCTAssertNil(MatchHighlight.split("Notes", matching: ""))
+    }
 }
