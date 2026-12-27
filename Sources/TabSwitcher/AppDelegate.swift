@@ -1,5 +1,6 @@
 import AppKit
 import Carbon.HIToolbox
+import ServiceManagement
 
 @MainActor
 final class AppDelegate: NSObject, NSApplicationDelegate {
@@ -31,6 +32,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
         let menu = NSMenu()
         menu.addItem(withTitle: "Permissions…", action: #selector(showPermissions), keyEquivalent: "")
+        if #available(macOS 13.0, *) {
+            let loginItem = NSMenuItem(title: "Launch at Login", action: #selector(toggleLaunchAtLogin(_:)), keyEquivalent: "")
+            loginItem.state = SMAppService.mainApp.status == .enabled ? .on : .off
+            menu.addItem(loginItem)
+        }
         menu.addItem(.separator())
 
         let styleMenu = NSMenu()
@@ -60,6 +66,29 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         guard let raw = sender.representedObject as? String, let style = SwitcherStyle(rawValue: raw) else { return }
         SwitcherStyle.saved = style
         sender.menu?.items.forEach { $0.state = $0 === sender ? .on : .off }
+    }
+
+    @available(macOS 13.0, *)
+    @objc private func toggleLaunchAtLogin(_ sender: NSMenuItem) {
+        let service = SMAppService.mainApp
+        do {
+            if service.status == .enabled {
+                try service.unregister()
+            } else {
+                try service.register()
+            }
+        } catch {
+            NSAlert(error: error).runModal()
+        }
+
+        let status = SMAppService.mainApp.status
+        sender.state = status == .enabled ? .on : .off
+        if status == .requiresApproval {
+            let alert = NSAlert()
+            alert.messageText = "Approve TabSwitcher in System Settings"
+            alert.informativeText = "Turn on TabSwitcher under Login Items so it starts when you log in."
+            alert.runModal()
+        }
     }
 
     @objc private func showPermissions() {

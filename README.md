@@ -8,7 +8,7 @@ It runs in the menu bar, makes no network connections, and stores nothing. Windo
 
 - **Option+Tab** opens the switcher. Release Option to switch to the selected window.
 - **Keyboard:** keep holding Option and press Tab to move forward, or press **Shift+Option+Tab** to move back. Press **Escape** to cancel.
-- **Search:** type to filter windows by app name or title. Backspace edits the search.
+- **Search:** type to filter windows by app name or title. Matching text is highlighted. Backspace edits the search.
 - **Number keys:** press **1**–**9** to select that card.
 - **Styles:** show cards with thumbnails (default) or a compact list with no thumbnails. Choose it from the menu bar under **Switcher Style**.
 - **Mouse:** hover to highlight a card and click it to switch.
@@ -63,7 +63,7 @@ If TabSwitcher doesn't appear in the list, click **+** and add `/Applications/Ta
 - **Type letters:** filter windows by app name or title. Press **Return** to switch to the selected window.
 - **1–9:** select that card.
 - **Escape:** cancel without switching.
-- **Menu bar icon:** choose **Permissions…**, **Switcher Style**, or **Quit**.
+- **Menu bar icon:** choose **Permissions…**, **Switcher Style**, **Launch at Login** (macOS 13 or later), or **Quit**.
 
 ## Troubleshooting
 
