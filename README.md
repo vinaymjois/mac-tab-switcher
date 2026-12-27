@@ -21,18 +21,7 @@ It runs in the menu bar, makes no network connections, and stores nothing. Windo
 
 ## Install
 
-### Installer (recommended)
-
-1. Download [`executable/TabSwitcher-0.1.0.pkg`](executable/TabSwitcher-0.1.0.pkg) from this repository (click the file, then **Download raw file** or the download icon).
-2. Double-click the `.pkg` and follow the steps. It installs **TabSwitcher** into `/Applications`.
-3. Because this build isn't notarized by Apple yet, macOS may say it can't be opened. Open **System Settings → Privacy & Security**, scroll to the message about TabSwitcher, and click **Open Anyway**. You only need to do this once.
-4. Open TabSwitcher and grant the permissions described below.
-
-To check the download, compare its SHA-256 with [`executable/TabSwitcher-0.1.0.pkg.sha256`](executable/TabSwitcher-0.1.0.pkg.sha256): `shasum -a 256 TabSwitcher-0.1.0.pkg`.
-
-### Build from source
-
-Only needed if you want to change the code. The first build takes a few minutes.
+TabSwitcher isn't distributed as a downloadable installer. Build it from source, which takes a few minutes the first time:
 
 ```sh
 git clone https://github.com/vinaymjois/mac-tab-switcher.git
@@ -42,7 +31,7 @@ cp -R build/TabSwitcher.app /Applications/
 open /Applications/TabSwitcher.app
 ```
 
-To rebuild the installer in `executable/`, run `./scripts/package.sh`.
+You can also skip the copy and run `build/TabSwitcher.app` straight from the cloned folder. Apps built on your own Mac don't get the download warning from Gatekeeper.
 
 `bundle.sh` builds the app and signs it. If you have an Apple Development certificate in your keychain, it uses that. Otherwise it signs ad hoc. Signing with a stable certificate keeps your permissions in place across rebuilds. Set `SIGN_IDENTITY` to choose a specific identity.
 
