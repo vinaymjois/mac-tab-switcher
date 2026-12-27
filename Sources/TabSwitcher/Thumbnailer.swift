@@ -61,10 +61,12 @@ enum Thumbnailer {
             (NSScreen.main?.backingScaleFactor ?? 2, SwitcherView.previewSize)
         }
         let windows = windowIDs.compactMap { id in content.windows.first { $0.windowID == id } }
+        guard !Task.isCancelled else { return }
 
         await withTaskGroup(of: (CGWindowID, NSImage?).self) { group in
             for window in windows {
                 group.addTask {
+                    guard !Task.isCancelled else { return (window.windowID, nil) }
                     let filter = SCContentFilter(desktopIndependentWindow: window)
                     let config = SCStreamConfiguration()
                     let size = captureSize(for: window.frame.size, fitting: previewSize, scale: scale)

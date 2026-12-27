@@ -177,7 +177,7 @@ final class SwitcherModel: ObservableObject {
     @Published var items: [WindowItem] = []
     @Published var selectedIndex: Int = 0
     @Published var thumbnails: [CGWindowID: NSImage] = [:]
-    var generation: Int = 0
+    @Published var generation: Int = 0
 
     /// Index after one step, wrapping at both ends. Returns 0 when there is nothing to select.
     static func nextIndex(from current: Int, count: Int, forward: Bool) -> Int {

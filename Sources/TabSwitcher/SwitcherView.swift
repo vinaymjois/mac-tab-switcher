@@ -41,6 +41,12 @@ struct SwitcherView: View {
                     proxy.scrollTo(newValue, anchor: .center)
                 }
             }
+            // Each open bumps the generation, so the initial selection is scrolled into view too.
+            .onChange(of: model.generation) { _ in
+                DispatchQueue.main.async {
+                    proxy.scrollTo(model.selectedIndex, anchor: .center)
+                }
+            }
         }
         .background(
             RoundedRectangle(cornerRadius: 16, style: .continuous)
