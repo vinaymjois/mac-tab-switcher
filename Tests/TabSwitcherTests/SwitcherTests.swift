@@ -30,4 +30,23 @@ final class SwitcherTests: XCTestCase {
         XCTAssertEqual(untitled.displayTitle, "Safari")
         XCTAssertEqual(titled.displayTitle, "Start Page")
     }
+
+    func testCaptureSizeFitsLargeWindowsKeepingAspectRatio() {
+        let size = Thumbnailer.captureSize(
+            for: CGSize(width: 1600, height: 1000),
+            fitting: CGSize(width: 200, height: 110),
+            scale: 2
+        )
+        XCTAssertEqual(size.width, 352, accuracy: 1)
+        XCTAssertEqual(size.height, 220, accuracy: 1)
+    }
+
+    func testCaptureSizeNeverUpscalesSmallWindows() {
+        let size = Thumbnailer.captureSize(
+            for: CGSize(width: 100, height: 80),
+            fitting: CGSize(width: 200, height: 110),
+            scale: 1
+        )
+        XCTAssertEqual(size, CGSize(width: 100, height: 80))
+    }
 }

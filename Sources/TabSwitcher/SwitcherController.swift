@@ -8,7 +8,8 @@ final class SwitcherController {
     private let model = SwitcherModel()
     private var panel: NSPanel?
     private var pollTimer: Timer?
-    private var escapeHotkey: UInt32?
+    private var escapeHotkeys: [UInt32] = []
+    private var thumbnailTask: Task<Void, Never>?
 
     var isVisible: Bool { panel?.isVisible ?? false }
 
@@ -24,8 +25,8 @@ final class SwitcherController {
 
         model.items = items
         model.thumbnails = [:]
-        // Start on the previous window, matching the familiar Alt-Tab behavior.
-        model.selectedIndex = items.count > 1 ? 1 : 0
+        // Forward starts on the previous window, matching the familiar Alt-Tab behavior. Backward starts on the last window.
+        model.selectedIndex = forward ? (items.count > 1 ? 1 : 0) : items.count - 1
         model.generation += 1
 
         let panel = makePanelIfNeeded()
@@ -33,8 +34,11 @@ final class SwitcherController {
         center(panel)
         panel.orderFrontRegardless()
 
-        escapeHotkey = HotkeyCenter.shared.register(keyCode: kVK_Escape, modifiers: 0) { [weak self] in
-            self?.cancel()
+        // Option is still held while the switcher is open, so Escape is registered with Option (and Shift+Option).
+        escapeHotkeys = [optionKey, optionKey | shiftKey].compactMap { modifiers in
+            HotkeyCenter.shared.register(keyCode: kVK_Escape, modifiers: modifiers) { [weak self] in
+                self?.cancel()
+            }
         }
         startPollingOptionKey()
         loadThumbnails(for: items, generation: model.generation)
@@ -59,7 +63,6 @@ final class SwitcherController {
         close()
     }
 
-    /// Quits the app that owns a card, then refreshes the list. Apps that show a save prompt stay open and keep their cards.
     /// Closes one window. Quits the app only when this is its last window in the switcher.
     private func close(_ item: WindowItem) {
         let hasOtherWindows = model.items.contains { $0.pid == item.pid && $0.id != item.id }
@@ -87,10 +90,10 @@ final class SwitcherController {
     private func close() {
         pollTimer?.invalidate()
         pollTimer = nil
-        if let escapeHotkey {
-            HotkeyCenter.shared.unregister(escapeHotkey)
-            self.escapeHotkey = nil
-        }
+        thumbnailTask?.cancel()
+        thumbnailTask = nil
+        escapeHotkeys.forEach { HotkeyCenter.shared.unregister($0) }
+        escapeHotkeys = []
         panel?.orderOut(nil)
     }
 
@@ -113,8 +116,9 @@ final class SwitcherController {
     /// Thumbnails are captured in one batch so the window list is fetched once and captures run in parallel.
     /// Each thumbnail appears as soon as it is ready, and stale results from a previous open are discarded.
     private func loadThumbnails(for items: [WindowItem], generation: Int) {
-        Task {
-            await Thumbnailer.captureAll(windowIDs: items.map(\.id)) { [weak self] id, image in
+        thumbnailTask?.cancel()
+        thumbnailTask = Task { [weak self] in
+            await Thumbnailer.captureAll(windowIDs: items.map(\.id)) { id, image in
                 guard let self, self.model.generation == generation else { return }
                 self.model.thumbnails[id] = image
             }

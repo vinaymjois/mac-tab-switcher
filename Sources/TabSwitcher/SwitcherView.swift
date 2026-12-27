@@ -3,6 +3,8 @@ import SwiftUI
 struct SwitcherView: View {
     static let cardWidth: CGFloat = 220
     static let cardHeight: CGFloat = 170
+    /// Size in points of the preview area inside each card. Thumbnails are captured at this size, not the window's size.
+    static let previewSize = CGSize(width: cardWidth - 20, height: cardHeight - 60)
 
     @ObservedObject var model: SwitcherModel
     let onSelect: (Int) -> Void
@@ -63,7 +65,7 @@ struct SwitcherView: View {
                         .frame(width: 48, height: 48)
                 }
             }
-            .frame(width: Self.cardWidth - 20, height: Self.cardHeight - 60)
+            .frame(width: Self.previewSize.width, height: Self.previewSize.height)
 
             HStack(spacing: 6) {
                 Image(nsImage: item.icon)
