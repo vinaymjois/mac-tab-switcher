@@ -21,17 +21,23 @@ It runs in the menu bar, makes no network connections, and stores nothing. Windo
 
 ## Install
 
-TabSwitcher isn't distributed as a downloadable installer. Build it from source, which takes a few minutes the first time:
+A pre-built app is included in the [application/](application/) folder of this repo. After cloning, copy it to Applications and open it:
 
 ```sh
 git clone https://github.com/vinaymjois/mac-tab-switcher.git
 cd mac-tab-switcher
-./scripts/bundle.sh
-cp -R build/TabSwitcher.app /Applications/
+cp -R application/TabSwitcher.app /Applications/
 open /Applications/TabSwitcher.app
 ```
 
-You can also skip the copy and run `build/TabSwitcher.app` straight from the cloned folder. Apps built on your own Mac don't get the download warning from Gatekeeper.
+The pre-built app is not notarized by Apple, so macOS may block it the first time. If that happens, right-click the app, choose **Open**, then confirm. Or build from source, which takes a few minutes the first time:
+
+```sh
+./scripts/bundle.sh
+cp -R build/TabSwitcher.app /Applications/
+```
+
+Building on your own Mac avoids the Gatekeeper warning, and it signs the app with your own certificate, so permissions stick across rebuilds.
 
 `bundle.sh` builds the app and signs it. If you have an Apple Development certificate in your keychain, it uses that. Otherwise it signs ad hoc. Signing with a stable certificate keeps your permissions in place across rebuilds. Set `SIGN_IDENTITY` to choose a specific identity.
 
