@@ -32,12 +32,34 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let menu = NSMenu()
         menu.addItem(withTitle: "Permissions…", action: #selector(showPermissions), keyEquivalent: "")
         menu.addItem(.separator())
+
+        let styleMenu = NSMenu()
+        for style in SwitcherStyle.allCases {
+            let styleItem = NSMenuItem(title: style.menuTitle, action: #selector(selectStyle(_:)), keyEquivalent: "")
+            styleItem.representedObject = style.rawValue
+            styleItem.state = style == SwitcherStyle.saved ? .on : .off
+            styleMenu.addItem(styleItem)
+        }
+        let styleParent = NSMenuItem(title: "Switcher Style", action: nil, keyEquivalent: "")
+        styleParent.submenu = styleMenu
+        menu.addItem(styleParent)
+
+        menu.addItem(.separator())
         menu.addItem(withTitle: "Quit Tab Switcher", action: #selector(quit), keyEquivalent: "q")
         for menuItem in menu.items {
             menuItem.target = self
         }
+        for styleItem in styleMenu.items {
+            styleItem.target = self
+        }
         item.menu = menu
         statusItem = item
+    }
+
+    @objc private func selectStyle(_ sender: NSMenuItem) {
+        guard let raw = sender.representedObject as? String, let style = SwitcherStyle(rawValue: raw) else { return }
+        SwitcherStyle.saved = style
+        sender.menu?.items.forEach { $0.state = $0 === sender ? .on : .off }
     }
 
     @objc private func showPermissions() {
