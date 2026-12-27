@@ -225,10 +225,10 @@ final class SwitcherController {
         case .cards:
             let visibleCount = max(min(count, 8), 1)
             let width = min(CGFloat(visibleCount) * (SwitcherView.cardWidth + 12) + 40, screen.width - 40)
-            size = NSSize(width: width, height: SwitcherView.cardHeight + 40)
+            size = NSSize(width: width, height: SwitcherView.cardHeight + 40 + SwitcherView.searchBarHeight)
         case .list:
             let visibleRows = max(min(count, 10), 1)
-            size = NSSize(width: SwitcherView.listWidth, height: CGFloat(visibleRows) * SwitcherView.rowHeight + 40)
+            size = NSSize(width: SwitcherView.listWidth, height: CGFloat(visibleRows) * SwitcherView.rowHeight + 40 + SwitcherView.searchBarHeight)
         }
         panel.setContentSize(size)
     }

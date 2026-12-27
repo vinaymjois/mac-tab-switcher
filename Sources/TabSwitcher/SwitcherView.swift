@@ -7,21 +7,25 @@ struct SwitcherView: View {
     static let previewSize = CGSize(width: cardWidth - 20, height: cardHeight - 60)
     static let listWidth: CGFloat = 520
     static let rowHeight: CGFloat = 40
+    static let searchBarHeight: CGFloat = 32
 
     @ObservedObject var model: SwitcherModel
     let onSelect: (Int) -> Void
     let onClose: (WindowItem) -> Void
 
     var body: some View {
-        Group {
-            if model.visibleItems.isEmpty {
-                Text("No matching windows")
-                    .foregroundColor(.secondary)
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
-            } else if model.style == .list {
-                listView
-            } else {
-                cardStrip
+        VStack(spacing: 0) {
+            searchBar
+            Group {
+                if model.visibleItems.isEmpty {
+                    Text("No matching windows")
+                        .foregroundColor(.secondary)
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                } else if model.style == .list {
+                    listView
+                } else {
+                    cardStrip
+                }
             }
         }
         .background(
@@ -29,6 +33,26 @@ struct SwitcherView: View {
                 .fill(.ultraThinMaterial)
         )
         .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+    }
+
+    /// Shows what has been typed so far. Empty, it shows a hint that typing filters the windows.
+    private var searchBar: some View {
+        HStack(spacing: 6) {
+            Image(systemName: "magnifyingglass")
+                .foregroundColor(.secondary)
+            if model.query.isEmpty {
+                Text("Type to filter windows")
+                    .foregroundColor(.secondary)
+            } else {
+                Text(model.query)
+                    .foregroundColor(.primary)
+            }
+            Spacer(minLength: 0)
+        }
+        .font(.system(size: 13))
+        .padding(.horizontal, 16)
+        .frame(height: Self.searchBarHeight)
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     private var cardStrip: some View {
