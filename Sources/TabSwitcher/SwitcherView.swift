@@ -42,6 +42,12 @@ struct SwitcherView: View {
                 }
             }
             // Each open bumps the generation, so the initial selection is scrolled into view too.
+            // onAppear covers the first open, when the view is created after the selection is set.
+            .onAppear {
+                DispatchQueue.main.async {
+                    proxy.scrollTo(model.selectedIndex, anchor: .center)
+                }
+            }
             .onChange(of: model.generation) { _ in
                 DispatchQueue.main.async {
                     proxy.scrollTo(model.selectedIndex, anchor: .center)
