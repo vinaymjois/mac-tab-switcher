@@ -14,8 +14,8 @@ struct WindowItem: Identifiable {
 
 enum WindowEnumerator {
 
-    /// Returns user-facing windows in front-to-back order: windows on screen and minimized windows.
-    /// Hidden windows and windows on other Spaces are excluded.
+    /// Returns user-facing windows in front-to-back order: windows on screen, minimized windows,
+    /// and windows on other Spaces. Hidden helper windows are excluded.
     static func switchableWindows() -> [WindowItem] {
         let options: CGWindowListOption = [.optionAll, .excludeDesktopElements]
         guard let info = CGWindowListCopyWindowInfo(options, kCGNullWindowID) as? [[String: Any]] else {
@@ -44,18 +44,14 @@ enum WindowEnumerator {
             return WindowItem(id: id, pid: pid, appName: appName, title: title, icon: icon)
         }
 
-        // Windows that are off screen are kept only when they are minimized. Hidden helper windows
-        // and windows on other Spaces fail this check. Accessibility is queried only when needed.
+        // Off-screen windows are minimized or on another Space. Accessibility doesn't report windows
+        // on other Spaces for every app, so they are kept by title instead. Untitled off-screen
+        // windows are hidden helper windows.
         let onScreenIDs = Set(info.compactMap { entry -> CGWindowID? in
             (entry[kCGWindowIsOnscreen as String] as? Bool) == true ? entry[kCGWindowNumber as String] as? CGWindowID : nil
         })
-        var minimizedIDs: [pid_t: Set<CGWindowID>] = [:]
         return items.filter { item in
-            if onScreenIDs.contains(item.id) { return true }
-            if minimizedIDs[item.pid] == nil {
-                minimizedIDs[item.pid] = AccessibilityWindows.minimizedWindowIDs(pid: item.pid)
-            }
-            return minimizedIDs[item.pid]?.contains(item.id) == true
+            onScreenIDs.contains(item.id) || !item.title.isEmpty
         }
     }
 }
@@ -74,13 +70,5 @@ enum AccessibilityWindows {
             guard _AXUIElementGetWindow(element, &windowID) == .success, windowID != 0 else { return nil }
             return (windowID, element)
         }
-    }
-
-    static func minimizedWindowIDs(pid: pid_t) -> Set<CGWindowID> {
-        Set(windows(pid: pid).compactMap { window in
-            var minimized: CFTypeRef?
-            AXUIElementCopyAttributeValue(window.element, kAXMinimizedAttribute as CFString, &minimized)
-            return (minimized as? Bool) == true ? window.id : nil
-        })
     }
 }
