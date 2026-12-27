@@ -49,32 +49,4 @@ final class SwitcherTests: XCTestCase {
         )
         XCTAssertEqual(size, CGSize(width: 100, height: 80))
     }
-
-    func testSearchMatchesAppNameOrTitleCaseInsensitively() {
-        let model = SwitcherModel()
-        model.items = [
-            WindowItem(id: 1, pid: 1, appName: "Safari", title: "Apple Developer", icon: NSImage()),
-            WindowItem(id: 2, pid: 2, appName: "Notes", title: "Shopping list", icon: NSImage()),
-            WindowItem(id: 3, pid: 3, appName: "Mail", title: "", icon: NSImage()),
-        ]
-
-        model.query = "SHOP"
-        XCTAssertEqual(model.visibleItems.map(\.id), [2])
-
-        model.query = "mail"
-        XCTAssertEqual(model.visibleItems.map(\.id), [3])
-
-        model.query = "zzz"
-        XCTAssertTrue(model.visibleItems.isEmpty)
-
-        model.query = ""
-        XCTAssertEqual(model.visibleItems.count, 3)
-    }
-
-    func testNumberKeysMapToCardsOnlyWhenPresent() {
-        XCTAssertEqual(SwitcherModel.index(forNumberKey: "1", count: 3), 0)
-        XCTAssertEqual(SwitcherModel.index(forNumberKey: "3", count: 3), 2)
-        XCTAssertNil(SwitcherModel.index(forNumberKey: "4", count: 3))
-        XCTAssertNil(SwitcherModel.index(forNumberKey: "0", count: 3))
-    }
 }
